@@ -25,6 +25,7 @@ export interface TourStep {
 export interface TourDefinition {
   id: string
   roles: TourRole[]
+  requiresRole?: string
   starter?: boolean
   icon?: string
   steps: TourStep[]

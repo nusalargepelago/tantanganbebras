@@ -25,6 +25,7 @@ user_roles = db.Table(
 
 MEMBER_ROLE = "Member"
 TEACHER_ROLE = "Teacher"
+INSIGHTS_ROLE = "Insights"
 
 
 class Role(db.Model):
@@ -81,4 +82,4 @@ class User(db.Model, UserMixin):
         return any(r.name == name for r in self.roles)
 
 
-__all__ = ["MEMBER_ROLE", "TEACHER_ROLE", "Role", "User", "user_roles"]
+__all__ = ["INSIGHTS_ROLE", "MEMBER_ROLE", "TEACHER_ROLE", "Role", "User", "user_roles"]

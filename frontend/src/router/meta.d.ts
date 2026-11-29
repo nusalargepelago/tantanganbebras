@@ -5,6 +5,7 @@ declare module 'vue-router' {
     requiresAuth?: boolean
     requiresStaff?: boolean
     requiresAdmin?: boolean
+    requiresInsightsAccess?: boolean
     allowTeacher?: boolean
     guestOnly?: boolean
     scroll?: boolean

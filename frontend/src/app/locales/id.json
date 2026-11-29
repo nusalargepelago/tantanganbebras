@@ -11,6 +11,7 @@
     "questionBank": "Bank Soal",
     "students": "Siswa",
     "practiceReview": "Review Latihan",
+    "insights": "Insight",
     "todo": "ToDo",
     "users": "Pengguna",
     "backup": "Cadangan",
@@ -321,6 +322,32 @@
           "body": "Setiap soal menampilkan jawaban siswa dan apakah benar."
         }
       }
+    },
+    "insights": {
+      "title": "Memahami insight soal",
+      "description": "Baca sinyal beban kognitif untuk memutuskan apa yang perlu ditulis ulang, disederhanakan, atau dibiarkan.",
+      "steps": {
+        "list": {
+          "title": "Insight soal",
+          "body": "Setiap soal ditampilkan dengan metrik beban kognitifnya. Urut nama; filter kategori atau tingkat kesulitan untuk fokus."
+        },
+        "metrics": {
+          "title": "Penjelasan metrik",
+          "body": "Tiap kolom punya tanda ? kecil di sebelah labelnya. Arahkan kursor ke situ untuk penjelasan singkat arti metrik dan cara membacanya."
+        },
+        "help": {
+          "title": "Buka glosarium",
+          "body": "Tombol ini membuka glosarium lengkap: pengantar singkat Cognitive Load Theory plus penjelasan tiap metrik dan label otomatis."
+        },
+        "row": {
+          "title": "Buka soal",
+          "body": "Klik baris mana pun untuk membuka halaman detail soal, dengan grafik dan analisis distraktor."
+        },
+        "detail": {
+          "title": "Detail soal",
+          "body": "Di sini terlihat rincian lengkap: dwell dipisah benar/salah, waktu membaca vs berpikir, readership, dan label otomatis."
+        }
+      }
     }
   },
   "error": {
@@ -350,6 +377,11 @@
     "file_too_large": "Ukuran berkas terlalu besar",
     "file_type_not_allowed": "Jenis berkas tidak diizinkan",
     "forbidden": "Akses ditolak",
+    "insights_not_allowed": "Insight tidak tersedia untuk akun ini",
+    "question_not_in_attempt": "Soal ini bukan bagian dari percobaan",
+    "teacher_role_required": "Peran Guru diperlukan",
+    "teacher_school_missing": "Sekolah guru tidak ditemukan",
+    "cannot_update_builtin_role": "Peran bawaan tidak dapat diubah",
     "idx_invalid": "Indeks tidak valid",
     "integrity_error": "Pelanggaran integritas data",
     "internal_server_error": "Terjadi kesalahan server",
@@ -453,6 +485,9 @@
       "digit": "Satu angka",
       "special": "Satu karakter khusus",
       "length": "Minimal 8 karakter"
+    },
+    "usernameRules": {
+      "noSpaces": "Nama pengguna tidak boleh mengandung spasi"
     }
   },
   "onboarding": {
@@ -944,6 +979,8 @@
     "result": "Hasil",
     "practiceReview": "Review Latihan",
     "practiceDetail": "Detail",
+    "insights": "Insight",
+    "insight": "Soal",
     "events": "Event",
     "newEvent": "Event Baru",
     "event": "Event",
@@ -1000,6 +1037,7 @@
     "unavailable": "Soal ini tidak tersedia.",
     "timeUp": "Waktu habis!",
     "autoSaved": "Jawaban disimpan otomatis",
+    "privacyNotice": "Perilaku menjawabmu dicatat secara anonim untuk perbaikan soal.",
     "showSidebar": "Tampilkan panel",
     "focusMode": "Mode fokus",
     "leaveTitle": "Tinggalkan Latihan?",
@@ -1134,9 +1172,33 @@
     },
     "PracticeResult": {
       "title": "Hasil Latihan",
-      "description": "Lihat skor latihan dan tinjauan jawaban Anda."
-    },
-    "EventList": {
+        "description": "Lihat skor latihan dan tinjauan jawaban Anda."
+      },
+      "InsightsList": {
+        "title": "Insight",
+        "description": "Analisis per soal dari data interaksi siswa."
+      },
+      "InsightDetail": {
+        "title": "Insight Soal",
+        "description": "Metrik beban kognitif detail untuk satu soal."
+      },
+      "EventInsightList": {
+        "title": "Insight Event",
+        "description": "Analisis per event dari data interaksi siswa."
+      },
+      "EventInsightDetail": {
+        "title": "Insight Event",
+        "description": "Metrik beban kognitif detail untuk satu event."
+      },
+      "StudentInsightList": {
+        "title": "Insight Siswa",
+        "description": "Analisis beban kognitif per siswa (khusus staff & guru)."
+      },
+      "StudentInsightDetail": {
+        "title": "Insight Siswa",
+        "description": "Metrik beban kognitif detail untuk satu siswa."
+      },
+      "EventList": {
       "title": "Event",
       "description": "Telusuri dan kelola tantangan."
     },
@@ -1206,6 +1268,20 @@
     },
     "brand": {
       "title": "Brand",
+      "details": {
+        "help": "Nama, tagline, deskripsi, dan URL situs yang dipakai di seluruh aplikasi serta hasil pencarian.",
+        "name": "Nama aplikasi",
+        "namePlaceholder": "Acme Inc.",
+        "tagline": "Tagline",
+        "taglinePlaceholder": "Kerja lebih sedikit, capai lebih banyak",
+        "description": "Deskripsi",
+        "descriptionPlaceholder": "Tampil di mesin pencari",
+        "siteUrl": "URL situs",
+        "siteUrlPlaceholder": "https://acme.com",
+        "save": "Simpan detail",
+        "saved": "Detail disimpan.",
+        "failed": "Detail gagal disimpan."
+      },
       "description": "Logo untuk seluruh aplikasi, tampil di sidebar, halaman masuk, dan favicon browser.",
       "logo": "Logo",
       "logoDescription": "PNG, JPG, WebP, atau GIF maksimal 5 MB. Anda akan memotongnya menjadi persegi sebelum disimpan.",
@@ -1260,5 +1336,130 @@
       "updateUserFailed": "Gagal memperbarui pengguna.",
       "createUserFailed": "Gagal menambah pengguna."
     }
+  },
+  "insights": {
+    "loadFailed": "Gagal memuat insights.",
+    "searchPlaceholder": "Cari nama soal atau kode…",
+    "sortUpdated": "Terbaru diperbarui",
+    "sortAttempts": "Paling sering",
+    "sortName": "Nama",
+    "attempts": "Percobaan",
+    "avgDwell": "Rerata waktu",
+    "avgFirstAnswer": "Jawaban pertama",
+    "avgDwellCorrect": "Rerata waktu (benar)",
+    "avgDwellWrong": "Rerata waktu (salah)",
+    "avgDeliberation": "Deliberasi",
+    "dwellP50": "Waktu p50",
+    "dwellP90": "Waktu p90",
+    "accuracy": "Akurasi",
+    "rapidGuess": "Tebak cepat",
+    "flipFlop": "Flip-flop",
+    "dropOff": "Drop-off",
+    "avgScroll": "Rerata kedalaman gulir",
+    "readership": "Readership",
+    "overload": "Overload",
+    "flag_hard_content": "Konten sulit",
+    "flag_poor_readability": "Keterbacaan buruk",
+    "flag_misconception": "Miskonsepsi",
+    "seconds": "{n} d",
+    "percent": "{n}%",
+    "overloadTitle": "Beban kognitifnya tinggi",
+    "overloadBody": "Waktu pengerjaan jauh di atas rata-rata, akurasi rendah, dan konten jarang dibaca sampai habis. Saatnya pertimbangkan menulis ulang, memecah, atau menyederhanakan soal ini.",
+    "distractorTitle": "Distribusi opsi final",
+    "dwellTitle": "Waktu pada soal",
+    "dwellOutcomeTitle": "Waktu berdasarkan hasil",
+    "scrollDepthTitle": "Kedalaman gulir",
+    "scrollDepthBody": "Seberapa jauh siswa menggulir soal. Batang pendek berarti konten sering tidak digulir sampai bawah.",
+    "noDataTitle": "Belum ada data",
+    "noDataBody": "Belum ada siswa yang menyentuh soal ini. Angkanya akan muncul setelah ada percobaan pertama.",
+    "bucketLt5s": "<5 d",
+    "bucket5to15": "5–15 d",
+    "bucket15to30": "15–30 d",
+    "bucket30to60": "30–60 d",
+    "bucketGte60s": ">60 d",
+    "scrollLt25": "<25%",
+    "scroll25to50": "25–50%",
+    "scroll50to75": "50–75%",
+    "scrollGte75": "≥75%",
+    "readershipTitle": "Keterbacaan konten",
+    "readershipFull": "Baca semua",
+    "readershipMost": "Sebagian besar (≥75%)",
+    "readershipHalf": "Setengah (50–75%)",
+    "readershipSome": "Sedikit (<50%)",
+    "readershipNone": "Tidak",
+    "avgBlocksSummary": "Rerata {seen} dari {total} blok dibaca",
+    "wordCount": "Jumlah kata",
+    "dwellPer100Words": "Waktu / 100 kata",
+    "optionDwellTitle": "Waktu per opsi final",
+    "optionDwellBody": "Rata-rata waktu sebelum memilih tiap opsi. Kalau opsi yang salah ditenggang lama, ia distraktor yang menggoda.",
+    "flags": "Label",
+    "glossaryTitle": "Glosarium Insights",
+    "glossaryIntro": "CLT (Cognitive Load Theory) mengibaratkan pikiran kita seperti meja kerja kecil. Belajar terjadi saat kita mulai menata apa yang ada di atasnya. Angka-angka di sini adalah petunjuk perilaku — bukan vonis — untuk menebak apakah sebuah soal sudah pas, terlalu berat, atau perlu dirapikan.",
+    "loadIntrinsic": "Beban intrinsik",
+    "loadIntrinsicBody": "Seberapa berat soal ini dari sisi materi — ada banyak bagian yang harus dihubungkan sekaligus. Kalau terasa berat, pecah jadi beberapa langkah atau beri pijakan.",
+    "loadExtraneous": "Beban ekstraneous",
+    "loadExtraneousBody": "Beban yang muncul bukan karena soalnya, melainkan karena tampilannya — berantakan, teks kepanjangan, atau opsi yang membingungkan. Perbaikannya: rapikan tata letak dan ringkas kata.",
+    "loadGermane": "Beban germane",
+    "loadGermaneBody": "Usaha yang justru membangun pemahaman — tanda belajar sedang berjalan. Ini yang ingin kita tumbuhkan, jadi biarkan saja.",
+    "glossaryMetricsTitle": "Metrik",
+    "glossaryFlagsTitle": "Label otomatis",
+    "event": "Event",
+    "eventsTitle": "Insight Event",
+    "searchEventsPlaceholder": "Cari nama event.",
+    "completion": "Penyelesaian",
+    "avgScore": "Rerata skor",
+    "timeLimitValue": "{n} menit",
+    "eventQuestionsTitle": "Soal",
+    "fatigueTitle": "Penyerahan per posisi",
+    "fatigueBody": "Di posisi mana siswa biasanya berhenti. Lonjakan di posisi akhir menandakan kelelahan atau beban yang menumpuk.",
+    "position": "Posisi {n}",
+    "event_flag_hard_content": "Terlalu sulit",
+    "event_flag_time_pressure": "Tekanan waktu",
+    "event_flag_high_dropout": "Dropout tinggi",
+    "student": "Siswa",
+    "studentsTitle": "Insight Siswa",
+    "tabQuestions": "Soal",
+    "tabEvents": "Event",
+    "tabStudents": "Siswa",
+    "searchStudentsPlaceholder": "Cari nama atau email siswa.",
+    "strugglingCount": "Soal yang sulit",
+    "strugglingTitle": "Soal untuk ditinjau ulang",
+    "strugglingBody": "Soal yang dijawab salah oleh siswa ini, diurutkan dari yang terberat. Pakai untuk merencanakan pendampingan.",
+    "noQuestions": "Belum ada data soal.",
+    "student_flag_needs_support": "Butuh dukungan",
+    "trend_improving": "Membaik",
+    "trend_declining": "Menurun",
+    "trend_stable": "Stabil",
+    "trendTitle": "Akurasi sepanjang waktu",
+    "firstHalf": "Babak pertama",
+    "secondHalf": "Babak kedua",
+    "help": {
+      "attempts": "Seberapa sering siswa mencoba soal ini. Di bawah 5 masih terlalu sedikit untuk disimpulkan.",
+      "accuracy": "Porsi jawaban yang benar. Kalau rendah, biasanya karena soal sulit atau menyesatkan — cek metrik lain untuk tahu sebabnya.",
+      "avgDwell": "Rata-rata waktu yang dihabiskan di soal ini. Selalu dibaca berpasangan dengan akurasi.",
+      "avgDwellCorrect": "Rata-rata waktu untuk attempt yang benar. Lama + benar = usaha yang sehat, bukan masalah.",
+      "avgDwellWrong": "Rata-rata waktu untuk attempt yang salah. Lama + salah = kandidat untuk direvisi.",
+      "avgFirstAnswer": "Rata-rata waktu sampai opsi pertama dipilih — kira-kira waktu membaca dan memahami.",
+      "avgDeliberation": "Rata-rata waktu setelah memilih sampai submit — bagian berpikir dan menimbang.",
+      "dwellP50": "Median waktu: separuh siswa menyelesaikan lebih cepat dari ini.",
+      "dwellP90": "90% siswa selesai lebih cepat dari ini. p90 tinggi dengan p50 normal berarti hanya sedikit yang benar-benar kesulitan.",
+      "rapidGuess": "Porsi siswa yang menjawab dalam < 4 detik — kemungkinan salah baca atau menebak, bukan soal yang sulit.",
+      "flipFlop": "Porsi attempt yang berubah dari jawaban benar ke salah — biasanya distraktor yang menyesatkan.",
+      "dropOff": "Porsi attempt yang ditinggalkan di soal ini — si 'pembunuh sesi'.",
+      "avgScroll": "Seberapa jauh siswa menggulir soal secara rata-rata. Nilai rendah menunjukkan konten di bawah lipatan sering terlewat — bukan bukti dibaca atau tidak.",
+      "readership": "Rata-rata porsi blok konten yang benar-benar dibaca. Rendah berarti tidak semua terbaca.",
+      "wordCount": "Jumlah kata yang dibaca siswa (soal + deskripsi + opsi). Makin panjang, makin tinggi beban bacanya.",
+      "dwellPer100Words": "Waktu yang dinormalisasi per 100 kata — supaya soal panjang dan pendek bisa dibandingkan adil.",
+      "flags": "Label otomatis yang merangkum sinyal beban kognitif: konten sulit, keterbacaan buruk, atau miskonsepsi.",
+      "flag_hard_content": "Waktu lama + akurasi rendah: materinya memang berat (beban intrinsik).",
+      "flag_poor_readability": "Tebak cepat: masalah di tampilan/keterbacaan (beban ekstraneous).",
+      "flag_misconception": "Banyak yang berubah dari benar ke salah: distraktor menyesatkan atau miskonsepsi.",
+      "completion": "Porsi attempt yang selesai. Rendah berarti banyak yang menyerah sebelum akhir.",
+      "avgScore": "Rata-rata skor event dari seluruh attempt.",
+      "eventFlags": "Label otomatis event: terlalu sulit, tekanan waktu, atau dropout tinggi.",
+      "strugglingCount": "Jumlah soal yang dijawab salah oleh siswa ini — bahan untuk merencanakan dukungan.",
+      "studentFlags": "Label otomatis siswa: butuh dukungan (akurasi rendah di beberapa attempt)."
+    },
+    "teacherScopeNote": "Kamu melihat data sekolahmu saja."
   }
 }

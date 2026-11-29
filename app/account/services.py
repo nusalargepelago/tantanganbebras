@@ -11,14 +11,14 @@ from app.account.repositories import (
     ApiKeyRepository,
     UserPreferenceRepository,
 )
-from app.auth.models import MEMBER_ROLE, TEACHER_ROLE, Role, User
+from app.auth.models import INSIGHTS_ROLE, MEMBER_ROLE, TEACHER_ROLE, Role, User
 from app.auth.repositories import RoleRepository, UserRepository
 from app.auth.services import AuthService
 from app.infra.audit import log as audit_log
 from framework.base import ServiceBase
 from framework.exceptions import Conflict, InvalidOperation, NotFound
 
-BUILTIN_ROLES = {MEMBER_ROLE, TEACHER_ROLE}
+BUILTIN_ROLES = {MEMBER_ROLE, TEACHER_ROLE, INSIGHTS_ROLE}
 
 
 class AccountService(ServiceBase[AccountRepository]):
@@ -74,12 +74,19 @@ class AccountService(ServiceBase[AccountRepository]):
         if "app_role" in data:
             user.app_role = data["app_role"]
         if "role_names" in data:
+            from app.onboarding.models import Teacher
+            from framework.extensions import db
+
             roles = []
             for name in data["role_names"]:
                 role = self._roles.find_by_name(name)
                 if role is None:
                     raise InvalidOperation("role_not_found")
                 roles.append(role)
+            if db.session.get(Teacher, user.id) is not None and not any(
+                role.name == TEACHER_ROLE for role in roles
+            ):
+                raise InvalidOperation("teacher_role_required")
             user.roles = roles
 
         audit_log(
@@ -150,6 +157,8 @@ class AccountService(ServiceBase[AccountRepository]):
         role = self._roles.get(role_id)
         if role is None:
             raise NotFound("role_not_found")
+        if role.name in BUILTIN_ROLES:
+            raise InvalidOperation("cannot_update_builtin_role")
 
         data = dto.model_dump(exclude_unset=True, exclude_none=True)
         if "name" in data:

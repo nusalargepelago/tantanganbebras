@@ -1,3 +1,4 @@
+import { INSIGHTS_ROLE } from '@/app/roles'
 import { useAuthStore } from '@/features/auth/store'
 import { useSetupStore } from '@/features/setup/store'
 
@@ -15,7 +16,7 @@ export async function authGuard(to: any) {
 
   const auth = useAuthStore()
   if (!auth.checked) {
-    await auth.fetchMe()
+    await auth.fetchMe({ silent: true })
   }
   if (to.meta.requiresAuth && !auth.user && !auth.student) {
     return { path: '/login', query: { redirect: to.fullPath } }
@@ -43,6 +44,15 @@ export async function authGuard(to: any) {
   }
   if (to.meta.requiresAdmin && auth.user?.appRole !== 'admin') {
     return '/'
+  }
+  if (to.meta.requiresInsightsAccess) {
+    await auth.fetchMe({ silent: true })
+    if (!auth.user && !auth.student) {
+      return { path: '/login', query: { redirect: to.fullPath } }
+    }
+    if (!auth.isAdmin && !auth.user?.roles?.includes(INSIGHTS_ROLE)) {
+      return '/'
+    }
   }
   if (to.meta.guestOnly) {
     if (auth.user || auth.student) return '/'

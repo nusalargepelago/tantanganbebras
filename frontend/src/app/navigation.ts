@@ -1,5 +1,7 @@
 import type { RouteDestination } from 'frappe-ui'
 
+import { INSIGHTS_ROLE } from './roles'
+
 export type NavRole = 'staff' | 'student' | 'admin' | 'teacher'
 
 export interface NavRoleFlags {
@@ -17,7 +19,10 @@ export interface NavItem {
   route: RouteDestination
   roles?: NavRole[]
   requireAdmin?: boolean
+  requireRole?: string
   mobile?: boolean
+  /** Route names that should highlight this item (defaults to matching `key`). */
+  activeNames?: string[]
 }
 
 export interface MenuPreference {
@@ -81,6 +86,22 @@ const NAV_ITEMS: NavItem[] = [
     icon: 'lucide-clipboard-check',
     route: { name: 'PracticeAdminList' },
     roles: ['staff', 'teacher'],
+  },
+  {
+    key: 'Insights',
+    labelKey: 'nav.insights',
+    icon: 'lucide-scan-eye',
+    route: { name: 'InsightsList' },
+    roles: ['staff', 'teacher', 'admin'],
+    requireRole: INSIGHTS_ROLE,
+    activeNames: [
+      'InsightsList',
+      'InsightDetail',
+      'EventInsightList',
+      'EventInsightDetail',
+      'StudentInsightList',
+      'StudentInsightDetail',
+    ],
   },
   {
     key: 'TodosList',

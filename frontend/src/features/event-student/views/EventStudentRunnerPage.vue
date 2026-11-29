@@ -99,6 +99,7 @@ onMounted(async () => {
           :started-at="startedAt"
           :submit-fn="submitFn"
           :redirect-after-submit="redirectAfterSubmit"
+          :tracking="{ kind: 'event', attempt: attemptName }"
           @answer="onAnswer"
         />
       </div>

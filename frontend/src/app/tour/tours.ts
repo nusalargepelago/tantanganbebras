@@ -1,3 +1,4 @@
+import { INSIGHTS_ROLE } from '../roles'
 import type { TourDefinition } from './types'
 
 // Steps are filled in per phase; text lives under `tour.<id>` in the locales.
@@ -396,6 +397,45 @@ export const TOURS: TourDefinition[] = [
         match: 'PracticeAdminDetail',
         target: 'admin-practice-answers',
         placement: 'top',
+      },
+    ],
+  },
+  {
+    id: 'insights',
+    roles: ['staff', 'teacher'],
+    requiresRole: INSIGHTS_ROLE,
+    icon: 'lucide-scan-eye',
+    steps: [
+      {
+        id: 'list',
+        route: { name: 'InsightsList' },
+        target: 'insights-list',
+        placement: 'bottom',
+      },
+      {
+        id: 'metrics',
+        match: 'InsightsList',
+        target: 'insights-list',
+        placement: 'top',
+      },
+      {
+        id: 'help',
+        match: 'InsightsList',
+        target: 'insights-help',
+        placement: 'top',
+      },
+      {
+        id: 'row',
+        match: 'InsightsList',
+        target: 'insights-list',
+        placement: 'top',
+        advanceOnRoute: true,
+      },
+      {
+        id: 'detail',
+        match: 'InsightDetail',
+        target: 'insights-detail',
+        placement: 'bottom',
       },
     ],
   },

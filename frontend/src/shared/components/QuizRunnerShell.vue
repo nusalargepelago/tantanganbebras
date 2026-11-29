@@ -1,17 +1,20 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { onBeforeRouteLeave, useRouter } from 'vue-router'
 import type { RouteLocationRaw } from 'vue-router'
 import { Badge, Button, Radio, RadioGroup, Textarea, dialog } from 'frappe-ui'
 
 import { useCountdown } from '@/shared/composables/useCountdown'
+import { InteractionTracker, type InsightTracking } from '@/shared/insights'
+import { ensureCsrfToken } from '@/shared/api/client'
 import { hasRichContent } from '@/shared/richText'
 import { OPTION_LETTERS, optionKey } from '@/shared/questionOptions'
 import { sanitizeHtml } from '@/shared/sanitize'
 import { useFocusMode } from '@/app/focus-mode'
 
 export interface RunnerQuestionPayload {
+  name?: string
   questionType: 'Multiple Choice' | 'Essay'
   question: string
   description?: string | null
@@ -34,6 +37,7 @@ const props = defineProps<{
   startedAt: string | null
   submitFn: (answers: { id: string; answer: string }[]) => Promise<boolean>
   redirectAfterSubmit: RouteLocationRaw
+  tracking?: InsightTracking | null
 }>()
 
 const emit = defineEmits<{ answer: [id: string, value: string] }>()
@@ -49,6 +53,54 @@ const done = ref(false)
 const current = computed(() => props.questions[index.value])
 const question = computed(() => current.value?.question ?? null)
 const isEssay = computed(() => question.value?.questionType === 'Essay')
+const questionKey = computed(() => question.value?.name ?? '')
+const tracker = props.tracking ? new InteractionTracker(props.tracking) : null
+const contentEl = ref<HTMLElement | null>(null)
+
+// Pause dwell when the tab is hidden or the student goes idle (no input for a
+// while) so away-time doesn't inflate the cognitive-load metrics.
+const IDLE_PAUSE_MS = 60_000
+let idleTimer: number | undefined
+let idlePaused = false
+
+function syncTrackerPause() {
+  if (!tracker) return
+  if (document.hidden || idlePaused) tracker.pause()
+  else tracker.resume()
+}
+
+function scheduleIdle() {
+  if (idleTimer !== undefined) window.clearTimeout(idleTimer)
+  idleTimer = window.setTimeout(() => {
+    if (document.hidden) return
+    idlePaused = true
+    syncTrackerPause()
+  }, IDLE_PAUSE_MS)
+}
+
+function onActivity() {
+  if (idlePaused) {
+    idlePaused = false
+    syncTrackerPause()
+  }
+  scheduleIdle()
+}
+
+function onVisibilityChange() {
+  if (!document.hidden) scheduleIdle()
+  syncTrackerPause()
+}
+
+function onContentScroll() {
+  const el = contentEl.value
+  if (!tracker || !el || !questionKey.value) return
+  const scrollable = el.scrollHeight - el.clientHeight
+  if (scrollable <= 0) {
+    tracker.clearScroll(questionKey.value)
+    return
+  }
+  tracker.noteScroll(questionKey.value, (el.scrollTop / scrollable) * 100)
+}
 const answeredCount = computed(
   () => props.questions.filter((q) => (answers[q.id] ?? '').trim() !== '').length,
 )
@@ -95,12 +147,20 @@ function setAnswer(value: string) {
   const id = current.value?.id
   if (!id) return
   answers[id] = value
+  if (tracker && questionKey.value && !isEssay.value) tracker.noteAnswer(questionKey.value, value)
   emit('answer', id, value)
 }
 
 function goTo(i: number) {
   index.value = Math.max(0, Math.min(props.questions.length - 1, i))
 }
+
+watch(index, () => {
+  if (!tracker) return
+  tracker.flushSoft()
+  if (questionKey.value) tracker.enter(questionKey.value, index.value)
+  nextTick(() => onContentScroll())
+})
 
 let submitPromise: Promise<boolean> | null = null
 
@@ -113,7 +173,10 @@ async function performSubmit(): Promise<boolean> {
     answer: answers[q.id] ?? '',
   }))
   submitPromise = props.submitFn(payload).then((ok) => {
-    if (ok) done.value = true
+    if (ok) {
+      done.value = true
+      tracker?.flush()
+    }
     return ok
   })
   try {
@@ -171,10 +234,41 @@ function onBeforeUnload(event: BeforeUnloadEvent) {
 
 onMounted(() => {
   window.addEventListener('beforeunload', onBeforeUnload)
+  window.addEventListener('pagehide', onPageHide)
+  ensureCsrfToken().catch(() => undefined)
+  if (tracker) {
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    window.addEventListener('mousemove', onActivity, { passive: true })
+    window.addEventListener('mousedown', onActivity, { passive: true })
+    window.addEventListener('keydown', onActivity)
+    window.addEventListener('wheel', onActivity, { passive: true })
+    window.addEventListener('touchstart', onActivity, { passive: true })
+    window.addEventListener('scroll', onActivity, { capture: true, passive: true })
+    scheduleIdle()
+    syncTrackerPause()
+  }
+  if (tracker && questionKey.value) {
+    tracker.enter(questionKey.value, index.value)
+    nextTick(() => onContentScroll())
+  }
 })
 
+function onPageHide() {
+  tracker?.flush()
+}
+
 onBeforeUnmount(() => {
+  tracker?.flush()
   window.removeEventListener('beforeunload', onBeforeUnload)
+  window.removeEventListener('pagehide', onPageHide)
+  if (idleTimer !== undefined) window.clearTimeout(idleTimer)
+  document.removeEventListener('visibilitychange', onVisibilityChange)
+  window.removeEventListener('mousemove', onActivity)
+  window.removeEventListener('mousedown', onActivity)
+  window.removeEventListener('keydown', onActivity)
+  window.removeEventListener('wheel', onActivity)
+  window.removeEventListener('touchstart', onActivity)
+  window.removeEventListener('scroll', onActivity, true)
 })
 </script>
 
@@ -194,6 +288,9 @@ onBeforeUnmount(() => {
               })
             }}
             <span v-if="!submitting"> • {{ t('runner.autoSaved') }}</span>
+          </p>
+          <p class="text-p-xs text-ink-gray-4">
+            {{ t('runner.privacyNotice') }}
           </p>
       </div>
       <div class="flex shrink-0 items-center gap-2">
@@ -234,7 +331,11 @@ onBeforeUnmount(() => {
     </div>
 
     <div v-else class="flex min-h-0 flex-1 flex-col">
-      <div class="flex-1 space-y-4 overflow-y-auto p-4">
+      <div
+        ref="contentEl"
+        class="flex-1 space-y-4 overflow-y-auto p-4"
+        @scroll="onContentScroll"
+      >
         <template v-if="question">
           <div v-if="hasRichContent(question.description)" class="space-y-4">
             <div

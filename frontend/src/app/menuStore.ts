@@ -41,6 +41,13 @@ export const useMenuStore = defineStore('menu', () => {
   const visibleForRole = (items: NavItem[]) =>
     items.filter((item) => {
       if (item.requireAdmin && !isAdmin.value) return false
+      if (
+        item.requireRole &&
+        !isAdmin.value &&
+        !auth.user?.roles?.includes(item.requireRole)
+      ) {
+        return false
+      }
       return !item.roles || item.roles.some((role) => flags.value[role])
     })
 

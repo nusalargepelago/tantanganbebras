@@ -490,7 +490,7 @@ function maybeAutoStart(): void {
   if (autoStartedFor.value === userId) return
   const tourRole = role.value
   if (!tourRole) return
-  const starter = starterTour(tourRole)
+  const starter = starterTour(tourRole, auth.user?.roles ?? [], auth.isAdmin)
   autoStartedFor.value = userId
   if (!starter || isTourCompleted(userId, starter.id)) return
   autoTimer = window.setTimeout(() => {

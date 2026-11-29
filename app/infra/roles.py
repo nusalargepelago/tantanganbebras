@@ -4,7 +4,7 @@ from __future__ import annotations
 from flask_login import current_user
 from sqlalchemy import select
 
-from app.auth.models import MEMBER_ROLE, TEACHER_ROLE, Role
+from app.auth.models import INSIGHTS_ROLE, MEMBER_ROLE, TEACHER_ROLE, Role
 from framework.api.response import error
 from framework.extensions import db
 
@@ -30,14 +30,16 @@ def ensure_member_role() -> None:
 
 
 def ensure_builtin_roles() -> None:
-    """Seed the builtin roles (Member + Teacher). Idempotent; runs after migrations on boot."""
+    """Seed the builtin roles (Member + Teacher + Insights). Idempotent."""
     ensure_member_role()
     if not _roles_table_exists():
         return
 
     existing = set(db.session.scalars(select(Role.name)).all())
-    if TEACHER_ROLE not in existing:
-        db.session.add(Role(name=TEACHER_ROLE))
+    for name in (TEACHER_ROLE, INSIGHTS_ROLE):
+        if name not in existing:
+            db.session.add(Role(name=name))
+    if {TEACHER_ROLE, INSIGHTS_ROLE} - existing:
         db.session.commit()
 
 
@@ -115,6 +117,50 @@ def require_student_manager():
     return None
 
 
+def require_insights_access():
+    """Return a 401/403 response unless the caller may read insights.
+
+    Admin is always allowed unscoped. Every other caller needs the
+    ``Insights`` role. Teachers additionally need a ``teachers`` row and are
+    scoped to their own school — use ``insights_scope()``. Students are
+    never allowed. Returns ``None`` when the caller may proceed.
+    """
+    if not current_user.is_authenticated:
+        return error("unauthorized", 401)
+    if getattr(current_user, "app_role", None) == "admin":
+        return None
+    user_id = str(current_user.get_id())
+    if _has_row("students", user_id):
+        return error("forbidden", 403)
+    if not hasattr(current_user, "has_role") or not current_user.has_role(INSIGHTS_ROLE):
+        return error("insights_not_allowed", 403)
+    if hasattr(current_user, "has_role") and current_user.has_role(TEACHER_ROLE):
+        if teacher_school_id(user_id) is None:
+            return error("teacher_school_missing", 403)
+        return None
+    if _has_row("teachers", user_id):
+        # teachers row without the Teacher role — inconsistent state; deny.
+        return error("forbidden", 403)
+    return None
+
+
+def insights_scope() -> str | None:
+    """Return the school scope for insights reads.
+
+    ``None`` means unscoped (admin or regular staff). A teacher's caller
+    sees only rows for their own school. Call after
+    ``require_insights_access()``.
+    """
+    if not current_user.is_authenticated:
+        return None
+    if getattr(current_user, "app_role", None) == "admin":
+        return None
+    user_id = str(current_user.get_id())
+    if hasattr(current_user, "has_role") and current_user.has_role(TEACHER_ROLE):
+        return teacher_school_id(user_id)
+    return None
+
+
 def student_manager_scope() -> str | None:
     """Return the school scope for the current student manager.
 
@@ -136,6 +182,8 @@ def student_manager_scope() -> str | None:
 __all__ = [
     "ensure_builtin_roles",
     "ensure_member_role",
+    "insights_scope",
+    "require_insights_access",
     "require_staff",
     "require_student_manager",
     "student_manager_scope",

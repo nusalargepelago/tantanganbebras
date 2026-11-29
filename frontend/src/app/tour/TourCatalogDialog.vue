@@ -27,7 +27,9 @@ const role = computed<TourRole | null>(() => {
   return null
 })
 
-const tours = computed(() => toursForRole(role.value))
+const tours = computed(() =>
+  toursForRole(role.value, auth.user?.roles ?? [], auth.isAdmin),
+)
 const completed = ref<Record<string, boolean>>({})
 
 watch(

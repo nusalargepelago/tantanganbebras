@@ -106,7 +106,7 @@ def _seed_master() -> None:
 
 @pytest.fixture()
 def app():
-    from app.auth.models import Role
+    from app.auth.models import INSIGHTS_ROLE, MEMBER_ROLE, TEACHER_ROLE, Role
     from app.create_app import create_app
     from framework.extensions import db
 
@@ -116,7 +116,7 @@ def app():
 
     with application.app_context():
         db.create_all()
-        for builtin in ("Member", "Teacher"):
+        for builtin in (MEMBER_ROLE, TEACHER_ROLE, INSIGHTS_ROLE):
             if db.session.scalar(db.select(Role).where(Role.name == builtin)) is None:
                 db.session.add(Role(name=builtin))
                 db.session.commit()

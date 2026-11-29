@@ -87,7 +87,9 @@ const menuItems = computed<ShellNavItem[]>(() =>
     label: t(item.labelKey),
     icon: item.icon,
     route: item.route,
-    active: String(route.name) === item.key,
+    active: item.activeNames
+      ? item.activeNames.includes(String(route.name))
+      : String(route.name) === item.key,
   })),
 )
 const tabItems = computed<ShellNavItem[]>(() =>
@@ -96,7 +98,9 @@ const tabItems = computed<ShellNavItem[]>(() =>
     label: t(item.mobileLabelKey ?? item.labelKey),
     icon: item.icon,
     route: item.route,
-    active: String(route.name) === item.key,
+    active: item.activeNames
+      ? item.activeNames.includes(String(route.name))
+      : String(route.name) === item.key,
   })),
 )
 

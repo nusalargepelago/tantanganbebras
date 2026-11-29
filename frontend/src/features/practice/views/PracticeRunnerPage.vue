@@ -38,6 +38,10 @@ const redirectAfterSubmit = computed(() => ({
   params: { name: practice.value?.name ?? '' },
 }))
 
+const tracking = computed(() =>
+  practice.value ? { kind: 'practice' as const, attempt: practice.value.name } : null,
+)
+
 function onAnswer(id: string, value: string) {
   if (practice.value) store.saveAnswer(practice.value.name, id, value)
 }
@@ -87,6 +91,7 @@ onMounted(async () => {
           :started-at="startedAt"
           :submit-fn="submitFn"
           :redirect-after-submit="redirectAfterSubmit"
+          :tracking="tracking"
           @answer="onAnswer"
         />
       </div>

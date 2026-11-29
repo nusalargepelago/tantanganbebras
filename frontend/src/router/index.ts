@@ -16,6 +16,7 @@ import { backupRoutes } from '@/features/backup/routes'
 import { dashboardRoutes } from '@/features/dashboard/routes'
 import { eventRoutes } from '@/features/event/routes'
 import { eventStudentRoutes } from '@/features/event-student/routes'
+import { insightsRoutes } from '@/features/insights/routes'
 import { onboardingRoutes } from '@/features/onboarding/routes'
 import { practiceRoutes } from '@/features/practice/routes'
 import { schoolRoutes } from '@/features/school/routes'
@@ -44,6 +45,7 @@ const routes: RouteRecordRaw[] = [
       ...eventStudentRoutes,
       ...todosRoutes,
       ...schoolRoutes,
+      ...insightsRoutes,
     ],
   },
   { path: '/:pathMatch(.*)*', redirect: '/' },
@@ -66,7 +68,8 @@ function applyHead(to: RouteLocationNormalized) {
   const descriptionKey = `route.${String(to.name)}.description`
   const description =
     (te(descriptionKey) ? t(descriptionKey) : to.meta.description) ||
-    brand.description
+    brand.description ||
+    brand.tagline
   let meta = document.querySelector<HTMLMetaElement>('meta[name="description"]')
   if (description) {
     if (!meta) {
@@ -86,6 +89,7 @@ router.afterEach((to) => {
 })
 
 watch(i18n.global.locale, () => applyHead(router.currentRoute.value))
+window.addEventListener('brand:updated', () => applyHead(router.currentRoute.value))
 
 window.addEventListener('auth:unauthorized', () => {
   const auth = useAuthStore()

@@ -11,6 +11,7 @@
     "questionBank": "Question Bank",
     "students": "Students",
     "practiceReview": "Practice Review",
+    "insights": "Insights",
     "todo": "ToDo",
     "users": "Users",
     "backup": "Backup",
@@ -321,6 +322,32 @@
           "body": "Each question shows the student's answer and whether it was correct."
         }
       }
+    },
+    "insights": {
+      "title": "Understand question insights",
+      "description": "Read cognitive-load signals to decide what to rewrite, simplify, or leave alone.",
+      "steps": {
+        "list": {
+          "title": "Question insights",
+          "body": "Every question is listed with its cognitive-load metrics. Questions are sorted by name; filter by category or difficulty to focus."
+        },
+        "metrics": {
+          "title": "Metrics explained",
+          "body": "Each column has a small ? next to its label. Hover it for a one-line explanation of what the metric means and how to read it."
+        },
+        "help": {
+          "title": "Open the glossary",
+          "body": "Use this button to open the full glossary: a short Cognitive Load Theory primer plus every metric and automatic flag explained."
+        },
+        "row": {
+          "title": "Open a question",
+          "body": "Click any row to open the detail page for that question, with charts and distractor analysis."
+        },
+        "detail": {
+          "title": "Question detail",
+          "body": "Here you see the full breakdown: dwell split by correct and wrong, reading versus deliberation time, readership, and the automatic flags."
+        }
+      }
     }
   },
   "error": {
@@ -350,6 +377,11 @@
     "file_too_large": "File too large",
     "file_type_not_allowed": "File type not allowed",
     "forbidden": "Forbidden",
+    "insights_not_allowed": "Insights are not available for this account",
+    "question_not_in_attempt": "This question is not part of the attempt",
+    "teacher_role_required": "The Teacher role is required",
+    "teacher_school_missing": "Teacher school is missing",
+    "cannot_update_builtin_role": "Built-in roles cannot be updated",
     "idx_invalid": "Idx invalid",
     "integrity_error": "Integrity error",
     "internal_server_error": "Internal server error",
@@ -453,6 +485,9 @@
       "digit": "One number",
       "special": "One special character",
       "length": "At least 8 characters"
+    },
+    "usernameRules": {
+      "noSpaces": "Username cannot contain spaces"
     }
   },
   "onboarding": {
@@ -944,6 +979,8 @@
     "result": "Result",
     "practiceReview": "Practice Review",
     "practiceDetail": "Detail",
+    "insights": "Insights",
+    "insight": "Question",
     "events": "Events",
     "newEvent": "New Event",
     "event": "Event",
@@ -1000,6 +1037,7 @@
     "unavailable": "This question is unavailable.",
     "timeUp": "Time's up!",
     "autoSaved": "Answers are saved automatically",
+    "privacyNotice": "Your answering behavior is recorded anonymously to improve questions.",
     "showSidebar": "Show sidebar",
     "focusMode": "Focus mode",
     "leaveTitle": "Leave Practice?",
@@ -1136,6 +1174,30 @@
       "title": "Practice Result",
       "description": "See your practice score and answer review."
     },
+    "InsightsList": {
+      "title": "Insights",
+      "description": "Per-question analytics from student interaction telemetry."
+    },
+    "InsightDetail": {
+      "title": "Question Insight",
+      "description": "Detailed cognitive-load metrics for one question."
+    },
+    "EventInsightList": {
+      "title": "Event Insights",
+      "description": "Per-event analytics from student interaction telemetry."
+    },
+    "EventInsightDetail": {
+      "title": "Event Insight",
+      "description": "Detailed cognitive-load metrics for one event."
+    },
+    "StudentInsightList": {
+      "title": "Student Insights",
+      "description": "Per-student cognitive-load analytics (staff and teachers only)."
+    },
+    "StudentInsightDetail": {
+      "title": "Student Insight",
+      "description": "Detailed cognitive-load metrics for one student."
+    },
     "EventList": {
       "title": "Events",
       "description": "Browse and manage challenges."
@@ -1206,6 +1268,20 @@
     },
     "brand": {
       "title": "Brand",
+      "details": {
+        "help": "Name, tagline, description, and site URL used across the app and in search results.",
+        "name": "App name",
+        "namePlaceholder": "Acme Inc.",
+        "tagline": "Tagline",
+        "taglinePlaceholder": "Work less, achieve more",
+        "description": "Description",
+        "descriptionPlaceholder": "Shown to search engines",
+        "siteUrl": "Site URL",
+        "siteUrlPlaceholder": "https://acme.com",
+        "save": "Save details",
+        "saved": "Details saved.",
+        "failed": "Couldn't save the details."
+      },
       "description": "App-wide logo shown in the sidebar, sign-in screens, and browser favicon.",
       "logo": "Logo",
       "logoDescription": "PNG, JPG, WebP, or GIF up to 5 MB. You'll crop it to a square before saving.",
@@ -1260,5 +1336,130 @@
       "updateUserFailed": "Couldn't update the user.",
       "createUserFailed": "Couldn't create the user."
     }
+  },
+  "insights": {
+    "loadFailed": "Failed to load insights.",
+    "searchPlaceholder": "Search question name or code…",
+    "sortUpdated": "Recently updated",
+    "sortAttempts": "Most attempts",
+    "sortName": "Name",
+    "attempts": "Attempts",
+    "avgDwell": "Avg dwell",
+    "avgFirstAnswer": "First answer",
+    "avgDwellCorrect": "Avg dwell (correct)",
+    "avgDwellWrong": "Avg dwell (wrong)",
+    "avgDeliberation": "Deliberation",
+    "dwellP50": "Dwell p50",
+    "dwellP90": "Dwell p90",
+    "accuracy": "Accuracy",
+    "rapidGuess": "Rapid guess",
+    "flipFlop": "Flip-flop",
+    "dropOff": "Drop-off",
+    "avgScroll": "Avg scroll depth",
+    "readership": "Readership",
+    "overload": "Overload",
+    "flag_hard_content": "Hard content",
+    "flag_poor_readability": "Poor readability",
+    "flag_misconception": "Misconception",
+    "seconds": "{n}s",
+    "percent": "{n}%",
+    "overloadTitle": "Cognitive load is running high",
+    "overloadBody": "Time on task is well above average, accuracy is low, and the content is rarely read to the end. Time to consider rewriting, splitting, or simplifying this question.",
+    "distractorTitle": "Final option distribution",
+    "dwellTitle": "Time on question",
+    "dwellOutcomeTitle": "Time by outcome",
+    "scrollDepthTitle": "Scroll depth",
+    "scrollDepthBody": "How far students scrolled in the question. Short bars mean the content was often left unscrolled.",
+    "noDataTitle": "No data yet",
+    "noDataBody": "No students have touched this question yet. The numbers will show up after the first attempt.",
+    "bucketLt5s": "<5s",
+    "bucket5to15": "5–15s",
+    "bucket15to30": "15–30s",
+    "bucket30to60": "30–60s",
+    "bucketGte60s": ">60s",
+    "scrollLt25": "<25%",
+    "scroll25to50": "25–50%",
+    "scroll50to75": "50–75%",
+    "scrollGte75": "≥75%",
+    "readershipTitle": "Content readership",
+    "readershipFull": "Read all",
+    "readershipMost": "Most (≥75%)",
+    "readershipHalf": "Half (50–75%)",
+    "readershipSome": "Some (<50%)",
+    "readershipNone": "None",
+    "avgBlocksSummary": "Avg {seen} of {total} blocks read",
+    "wordCount": "Word count",
+    "dwellPer100Words": "Dwell / 100 words",
+    "optionDwellTitle": "Dwell by final option",
+    "optionDwellBody": "Average time before picking each option. If a wrong option is dwelt on, it is a tempting distractor.",
+    "flags": "Flags",
+    "glossaryTitle": "Insights glossary",
+    "glossaryIntro": "CLT (Cognitive Load Theory) pictures the mind as a small desk. Learning happens when we start arranging what sits on it. The numbers here are behavioral hints — not verdicts — for guessing whether a question is just right, too heavy, or needs tidying up.",
+    "loadIntrinsic": "Intrinsic load",
+    "loadIntrinsicBody": "How heavy the question is on its own — lots of pieces to connect at once. If it feels heavy, break it into steps or add a foothold.",
+    "loadExtraneous": "Extraneous load",
+    "loadExtraneousBody": "Load that comes not from the question but from its presentation — clutter, long text, or confusing options. The fix: tidy the layout and tighten the wording.",
+    "loadGermane": "Germane load",
+    "loadGermaneBody": "Effort that actually builds understanding — a sign that learning is happening. This is what we want to grow, so let it be.",
+    "glossaryMetricsTitle": "Metrics",
+    "glossaryFlagsTitle": "Automatic flags",
+    "event": "Event",
+    "eventsTitle": "Event Insights",
+    "searchEventsPlaceholder": "Search event name.",
+    "completion": "Completion",
+    "avgScore": "Avg score",
+    "timeLimitValue": "{n} min",
+    "eventQuestionsTitle": "Questions",
+    "fatigueTitle": "Abandonment by position",
+    "fatigueBody": "Where in the event students usually stop. A spike at later positions points to fatigue or load piling up.",
+    "position": "Position {n}",
+    "event_flag_hard_content": "Too difficult",
+    "event_flag_time_pressure": "Time pressure",
+    "event_flag_high_dropout": "High dropout",
+    "student": "Student",
+    "studentsTitle": "Student Insights",
+    "tabQuestions": "Questions",
+    "tabEvents": "Events",
+    "tabStudents": "Students",
+    "searchStudentsPlaceholder": "Search student name or email.",
+    "strugglingCount": "Struggling questions",
+    "strugglingTitle": "Questions to revisit",
+    "strugglingBody": "Questions this student got wrong, hardest first. Use this to plan support.",
+    "noQuestions": "No question data yet.",
+    "student_flag_needs_support": "Needs support",
+    "trend_improving": "Improving",
+    "trend_declining": "Declining",
+    "trend_stable": "Stable",
+    "trendTitle": "Accuracy over time",
+    "firstHalf": "First half",
+    "secondHalf": "Second half",
+    "help": {
+      "attempts": "How often students try this question. Under 5 is still too little to judge.",
+      "accuracy": "Share of answers that are correct. Low usually means the question is hard or misleading — check the other metrics to see why.",
+      "avgDwell": "Average time spent on the question. Always read it alongside accuracy.",
+      "avgDwellCorrect": "Average time for attempts that were correct. Long + correct = healthy effort, not a problem.",
+      "avgDwellWrong": "Average time for attempts that were wrong. Long + wrong = a candidate for revision.",
+      "avgFirstAnswer": "Average time until the first option is picked — roughly the reading and comprehension time.",
+      "avgDeliberation": "Average time after picking until submit — the thinking and weighing time.",
+      "dwellP50": "Median time: half of students finish faster than this.",
+      "dwellP90": "90% of students finish faster than this. A high p90 with a normal p50 means only a few really struggle.",
+      "rapidGuess": "Share of students who answered in under 4 seconds — likely a misread or a guess, not a hard question.",
+      "flipFlop": "Share of attempts that went from a correct answer to a wrong one — usually a misleading distractor.",
+      "dropOff": "Share of attempts abandoned on this question — the little session killer.",
+      "avgScroll": "How far students scrolled in the question, on average. Low values suggest content below the fold is often missed — not proof of reading.",
+      "readership": "Average share of content blocks actually read. Low means not everything was read.",
+      "wordCount": "Number of words the student reads (stem + description + options). The longer it is, the heavier the reading load.",
+      "dwellPer100Words": "Time normalized per 100 words — so long and short questions can be compared fairly.",
+      "flags": "Automatic labels summarizing the cognitive-load signals: hard content, poor readability, or misconception.",
+      "flag_hard_content": "Long time plus low accuracy: the material is genuinely heavy (intrinsic load).",
+      "flag_poor_readability": "Fast guessing: a presentation or readability issue (extraneous load).",
+      "flag_misconception": "Many flips from correct to wrong: a misleading distractor or a misconception.",
+      "completion": "Share of attempts that finished. Low means many give up before the end.",
+      "avgScore": "Average event score across all attempts.",
+      "eventFlags": "Automatic event labels: too difficult, time pressure, or high dropout.",
+      "strugglingCount": "Number of questions this student got wrong — material for planning support.",
+      "studentFlags": "Automatic student labels: needs support (low accuracy across several attempts)."
+    },
+    "teacherScopeNote": "You're seeing your school's data only."
   }
 }

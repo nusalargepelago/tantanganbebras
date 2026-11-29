@@ -139,9 +139,10 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  async function fetchMe() {
+  async function fetchMe(options?: { silent?: boolean }) {
     try {
-      const { data: me } = await api.get('/auth/me')
+      const config = options?.silent ? ({ _silentApiStatus: true } as any) : undefined
+      const { data: me } = await api.get('/auth/me', config)
       user.value = me
       await syncStudentSession()
     } catch {

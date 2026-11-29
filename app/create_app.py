@@ -101,6 +101,7 @@ def create_app() -> Flask:
         from app.infra.audit import AuditLog  # noqa: F401
         from app.infra.models import AppSetting  # noqa: F401
         from app.infra.roles import ensure_builtin_roles
+        from app.insights.models import QuestionInteraction  # noqa: F401
         from app.onboarding.models import Teacher  # noqa: F401
         from app.practice.models import Practice  # noqa: F401
         from app.question.models import Question  # noqa: F401
@@ -127,6 +128,7 @@ def create_app() -> Flask:
         from app.infra.seo import index_context
         from app.infra.setup import bp as setup_bp
         from app.infra.uploads import bp as uploads_bp
+        from app.insights import bp as insights_bp
         from app.onboarding import bp as onboarding_bp
         from app.practice import bp as practice_bp
         from app.practice import staff_bp as practice_staff_bp
@@ -157,6 +159,7 @@ def create_app() -> Flask:
         app.register_blueprint(student_dashboard_bp)
         app.register_blueprint(student_import_bp)
         app.register_blueprint(onboarding_bp)
+        app.register_blueprint(insights_bp)
         app.register_blueprint(school_bp)
         app.register_blueprint(dashboard_bp)
         app.register_blueprint(todos_bp)

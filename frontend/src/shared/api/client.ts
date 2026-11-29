@@ -8,11 +8,19 @@ export const api = axios.create({
 
 let csrfToken: string | null = null
 
+export function getCachedCsrfToken(): string | null {
+  return csrfToken
+}
+
 async function fetchCsrfToken(): Promise<string> {
   if (csrfToken) return csrfToken
   const { data } = await axios.get('/api/v1/csrf', { withCredentials: true })
   csrfToken = data.csrfToken
   return csrfToken!
+}
+
+export function ensureCsrfToken(): Promise<string> {
+  return fetchCsrfToken()
 }
 
 api.interceptors.request.use(async (config) => {
@@ -38,7 +46,10 @@ api.interceptors.response.use(
       csrfToken = null
       return api(config)
     }
-    if (error.response?.status === 401 || error.response?.status === 403) {
+    if (
+      !(config as any)?._silentApiStatus &&
+      (error.response?.status === 401 || error.response?.status === 403)
+    ) {
       emitApiStatus(error.response.status)
     }
     return Promise.reject(error)

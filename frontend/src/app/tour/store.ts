@@ -67,13 +67,29 @@ export function tourDescriptionKey(tourId: string): string {
   return `tour.${tourId}.description`
 }
 
-export function toursForRole(role: TourRole | null): TourDefinition[] {
-  if (!role) return []
-  return TOURS.filter((tour) => tour.roles.includes(role))
+function canAccessTour(tour: TourDefinition, roles: string[], isAdmin: boolean): boolean {
+  return !tour.requiresRole || isAdmin || roles.includes(tour.requiresRole)
 }
 
-export function starterTour(role: TourRole): TourDefinition | undefined {
-  return TOURS.find((tour) => tour.starter && tour.roles.includes(role))
+export function toursForRole(
+  role: TourRole | null,
+  roles: string[] = [],
+  isAdmin = false,
+): TourDefinition[] {
+  if (!role) return []
+  return TOURS.filter(
+    (tour) => tour.roles.includes(role) && canAccessTour(tour, roles, isAdmin),
+  )
+}
+
+export function starterTour(
+  role: TourRole,
+  roles: string[] = [],
+  isAdmin = false,
+): TourDefinition | undefined {
+  return TOURS.find(
+    (tour) => tour.starter && tour.roles.includes(role) && canAccessTour(tour, roles, isAdmin),
+  )
 }
 
 function storageKey(userId: string, tourId: string): string {

@@ -66,6 +66,27 @@ export const breadcrumbMap: Record<string, Crumb> = {
     label: 'crumb.practiceDetail',
     parent: { label: 'crumb.practiceReview', route: { name: 'PracticeAdminList' } },
   },
+  InsightsList: { label: 'crumb.insights' },
+  InsightDetail: {
+    label: 'crumb.insight',
+    parent: { label: 'crumb.insights', route: { name: 'InsightsList' } },
+  },
+  EventInsightList: {
+    label: 'crumb.events',
+    parent: { label: 'crumb.insights', route: { name: 'InsightsList' } },
+  },
+  EventInsightDetail: {
+    label: 'crumb.event',
+    parent: { label: 'crumb.insights', route: { name: 'InsightsList' } },
+  },
+  StudentInsightList: {
+    label: 'crumb.students',
+    parent: { label: 'crumb.insights', route: { name: 'InsightsList' } },
+  },
+  StudentInsightDetail: {
+    label: 'crumb.student',
+    parent: { label: 'crumb.insights', route: { name: 'InsightsList' } },
+  },
   EventList: { label: 'crumb.events' },
   EventNew: {
     label: 'crumb.newEvent',
